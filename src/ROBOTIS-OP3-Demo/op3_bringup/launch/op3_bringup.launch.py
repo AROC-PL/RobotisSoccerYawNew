@@ -19,8 +19,8 @@ def generate_launch_description():
     output='log',
     parameters=[{
       'video_device': '/dev/video0',
-      'image_width': 1280,
-      'image_height': 720,
+      'image_width': 480,
+      'image_height': 480,
       'framerate': 30.0,
       'camera_frame_id': 'cam_link',
       'camera_name': 'camera',

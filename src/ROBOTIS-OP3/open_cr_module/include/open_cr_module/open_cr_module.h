@@ -73,6 +73,13 @@ private:
   std::map<std::string, double> previous_result_;
   double previous_volt_;
   double present_volt_;
+  int stationary_count_;
+  double yaw_frozen_value_;
+  bool yaw_frozen_;
+  double gyro_bias_z_;
+  int bias_sample_count_;
+  double yaw_base_;
+  double yaw_integral_;
 
   sensor_msgs::msg::Imu imu_msg_;
 

@@ -24,6 +24,7 @@ OpenCRModule::OpenCRModule()
     : Node("open_cr_module"),
       control_cycle_msec_(8),
       DEBUG_PRINT(false),
+      previous_volt_(0.0),
       present_volt_(0.0)
 {
   module_name_ = "open_cr_module";  // set unique module name
@@ -53,20 +54,25 @@ OpenCRModule::OpenCRModule()
   previous_result_["gyro_y"] = 0.0;
   previous_result_["gyro_z"] = 0.0;
 
-  previous_result_["gyro_x_prev"] = 0.0;
-  previous_result_["gyro_y_prev"] = 0.0;
-  previous_result_["gyro_z_prev"] = 0.0;
-
   previous_result_["acc_x"] = 0.0;
   previous_result_["acc_y"] = 0.0;
   previous_result_["acc_z"] = 0.0;
+
+  stationary_count_ = 0;
+  yaw_frozen_value_ = 0.0;
+  yaw_frozen_ = false;
+  gyro_bias_z_ = 0.0;
+  bias_sample_count_ = 0;
+  yaw_base_ = 0.0;
+  yaw_integral_ = 0.0;
 
   last_msg_time_ = rclcpp::Clock().now();
 }
 
 OpenCRModule::~OpenCRModule()
 {
-  queue_thread_.join();
+  if (queue_thread_.joinable())
+    queue_thread_.join();
 }
 
 void OpenCRModule::initialize(const int control_cycle_msec, robotis_framework::Robot *robot)
@@ -122,8 +128,58 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   result_["gyro_y"] = lowPassFilter(0.4, -getGyroValue(gyro_y), previous_result_["gyro_y"]);
   result_["gyro_z"] = lowPassFilter(0.4, getGyroValue(gyro_z), previous_result_["gyro_z"]);
 
-  // tambahan
-  result_["yaw"] = yaw_raw;
+  // yaw: freeze saat diam + kalibrasi bias gyro + integrasi ulang
+  {
+    const int FREEZE_MS = 24;
+    const int freeze_cycles = std::max(1, FREEZE_MS / control_cycle_msec_);
+    const double dt = control_cycle_msec_ / 1000.0;
+    static bool first_run = true;
+
+    if (first_run)
+    {
+      yaw_base_ = yaw_raw;
+      yaw_integral_ = 0.0;
+      first_run = false;
+    }
+
+    bool stationary = (fabs(result_["gyro_z"]) < 0.03);
+
+    if (stationary)
+      stationary_count_++;
+    else
+    {
+      if (stationary_count_ > freeze_cycles)
+      {
+        yaw_base_ = result_["yaw"];
+        yaw_integral_ = 0.0;
+      }
+      stationary_count_ = 0;
+    }
+
+    if (stationary_count_ > freeze_cycles)
+    {
+      if (!yaw_frozen_)
+      {
+        yaw_frozen_ = true;
+        bias_sample_count_ = 0;
+        gyro_bias_z_ = 0.0;
+        yaw_frozen_value_ = result_["yaw"];
+      }
+      bias_sample_count_++;
+      gyro_bias_z_ += (result_["gyro_z"] - gyro_bias_z_) / bias_sample_count_;
+
+      result_["yaw"] = yaw_frozen_value_;
+    }
+    else
+    {
+      yaw_frozen_ = false;
+      if (!stationary)
+        yaw_integral_ += (result_["gyro_z"] - gyro_bias_z_) * (1.0 / DEGREE2RADIAN) * 10.0 * dt;
+
+      result_["yaw"] = yaw_base_ + yaw_integral_;
+    }
+  }
+
   result_["roll"] = roll_raw;
   result_["pitch"] = pitch_raw;
 
@@ -166,9 +222,6 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   yaw_msg.data = result_["yaw"] / 10.0;
   yaw_pub_->publish(yaw_msg);
 
-  previous_result_["gyro_x_prev"] = result_["gyro_x"];
-  previous_result_["gyro_y_prev"] = result_["gyro_y"];
-  previous_result_["gyro_z_prev"] = result_["gyro_z"];
 }
 
 // -2000 ~ 2000dps(-32800 ~ 32800), scale factor : 16.4, dps -> rps
@@ -188,12 +241,8 @@ void OpenCRModule::publishIMU()
   // fusion imu data
   imu_msg_.header.stamp = this->get_clock()->now();
   imu_msg_.header.frame_id = "body_link";
-  double filter_alpha = 0.4;
 
   //in rad/s
-  long int _value = 0;
-  int _arrd_length = 2;
-
   imu_msg_.angular_velocity.x = result_["gyro_x"];
   imu_msg_.angular_velocity.y = result_["gyro_y"];
   imu_msg_.angular_velocity.z = result_["gyro_z"];
@@ -204,8 +253,6 @@ void OpenCRModule::publishIMU()
   imu_msg_.linear_acceleration.z = result_["acc_z"] * G_ACC;
 
   //Estimation of roll and pitch based on accelerometer data, see http://www.nxp.com/files/sensors/doc/app_note/AN3461.pdf
-  double mui = 0.01;
-  double sign = copysign(1.0, result_["acc_z"]);
   double roll   = result_["roll"] / 10.0 * DEGREE2RADIAN;
   double pitch  = result_["pitch"] / 10.0 * DEGREE2RADIAN;
   double yaw    = result_["yaw"] / 10.0 * DEGREE2RADIAN;
