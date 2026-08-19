@@ -18,6 +18,8 @@
 
 #include "open_cr_module/open_cr_module.h"
 
+#include <cmath>
+
 using namespace robotis_op;
 
 OpenCRModule::OpenCRModule()
@@ -219,7 +221,11 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   publishIMU();
 
   std_msgs::msg::Float64 yaw_msg;
-  yaw_msg.data = result_["yaw"] / 10.0;
+  // wrap ke rentang [0, 360) — habis 360 kembali ke 0
+  double yaw_deg = result_["yaw"] / 10.0;
+  yaw_msg.data = std::fmod(yaw_deg, 360.0);
+  if (yaw_msg.data < 0.0)
+    yaw_msg.data += 360.0;
   yaw_pub_->publish(yaw_msg);
 
 }

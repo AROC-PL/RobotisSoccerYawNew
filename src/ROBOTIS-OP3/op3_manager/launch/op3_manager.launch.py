@@ -20,8 +20,8 @@ def generate_launch_description():
             output='screen',
             parameters=[{
                 'angle_unit': 30.0,
-                'gazebo': gazebo_default,
-                'gazebo_robot_name': gazebo_robot_name_default,
+                'simulation': gazebo_default,
+                'simulation_robot_name': gazebo_robot_name_default,
                 'offset_file_path': offset_file_path_default,
                 'robot_file_path': robot_file_path_default,
                 'init_file_path': init_file_path_default,
