@@ -1,313 +1,500 @@
 # ROBOTIS OP3 ROS2 Workspace
 
-A complete ROS 2 Jazzy workspace for ROBOTIS OP3 humanoid robot development and simulation.
+ROS 2 Jazzy workspace untuk robot humanoid ROBOTIS OP3. Workspace ini mencakup kontrol robot, sensor fusion, walking pattern, dan tools pengembangan.
 
-## 🤖 Quick Start
+> **Modifikasi**: IMU yaw menggunakan raw sensor fusion dari OpenCR (bukan integrasi gyro). Lihat bagian [IMU Yaw Mode](#imu-yaw-mode) untuk detail.
 
-### Prerequisites
-- Ubuntu 22.04/24.04 (or WSL2)
-- ROS 2 Jazzy installed
-- 8GB+ RAM recommended
+---
 
-### Option 1: CLI Tool Setup (Recommended) 🚀
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Build](#build)
+- [IMU Yaw Mode](#imu-yaw-mode)
+- [Voltage Monitoring](#voltage-monitoring)
+- [Running the Robot](#running-the-robot)
+- [Workspace Packages](#workspace-packages)
+- [Hardware Specifications](#hardware-specifications)
+- [Troubleshooting](#troubleshooting)
+- [Documentation](#documentation)
+
+---
+
+## Prerequisites
+
+- **OS**: Ubuntu 22.04/24.04 atau WSL2
+- **ROS**: ROS 2 Jazzy
+- **RAM**: Minimum 8GB, rekomendasi 16GB
+- **Build System**: colcon + ament_cmake
+
+---
+
+## Build
+
+### Build Seluruh Workspace
+
 ```bash
-# Clone this workspace
-git clone https://github.com/iwandwip/RobotisSoccer2.git ~/robotis_ws
 cd ~/robotis_ws
-
-# Install Python environment tools
-sudo apt install python3.12-venv python3-full -y
-
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install CLI dependencies
-pip install inquirer
-
-# Launch interactive CLI tool
-python3 robotis_cli.py
-```
-
-### Option 2: Traditional Build
-```bash
-# Clone this workspace
-git clone https://github.com/iwandwip/RobotisSoccer2.git ~/robotis_ws
-cd ~/robotis_ws
-
-# Install ROS dependencies
-rosdep install --from-paths src --ignore-src -r -y
-
-# Build workspace
 colcon build
-
-# Source workspace
 source install/setup.bash
 ```
 
-### Quick Test (GUI Demo without Hardware)
+### Build Per-Package
+
 ```bash
-# Terminal 1: Start simulation manager
-ros2 launch op3_manager op3_simulation.launch.py
-
-# Terminal 2: Start visualization
-ros2 launch op3_bringup op3_bringup_visualization.launch.py
-
-# Terminal 3: Start GUI demo
-ros2 launch op3_gui_demo op3_demo.launch.py
+colcon build --packages-select open_cr_module
+colcon build --packages-select op3_walking_module
 ```
 
-Click "Init Pose" in the GUI demo to see the robot move!
+### Build dengan Parallel Workers
 
-## 📋 What's Included
-
-**44 ROS 2 packages** organized in 8 repository groups providing complete OP3 functionality:
-
-### 🏗️ Core Framework (4 packages)
-- **ROBOTIS-Framework**: Base controller, device interfaces, common utilities
-- **ROBOTIS-Framework-msgs**: Framework message definitions
-- **ROBOTIS-Math**: Kinematics and mathematical functions
-- **DynamixelSDK**: Multi-language servo communication (C++, Python, Java, MATLAB)
-
-### 🤖 Robot Control Core (11 packages)
-- **op3_manager** - Central robot manager and configuration hub ⭐
-- **op3_base_module** - Base functionality and initialization  
-- **op3_action_module** - Pre-defined motion sequences and playback
-- **op3_walking_module** - Walking pattern generation and control
-- **op3_online_walking_module** - Real-time walking adjustments
-- **op3_balance_control** - Dynamic balance control using IMU
-- **op3_head_control_module** - Head pan/tilt movement control
-- **op3_direct_control_module** - Direct joint control interface
-- **op3_tuning_module** - Parameter tuning and calibration
-- **op3_kinematics_dynamics** - Forward/inverse kinematics
-- **open_cr_module** - OpenCR sub-controller communication
-
-### 📝 Messages & Description (8 packages) 
-- **op3_description** - Robot URDF, meshes, visual models, RViz configs
-- **op3_*_msgs** - 7 message packages for different modules (action, walking, ball detection, etc.)
-
-### 🎮 Demo & Applications (4 packages)
-- **op3_bringup** - Launch files and robot startup configurations ⭐
-- **op3_gui_demo** - Main GUI interface for robot control ⭐
-- **op3_ball_detector** - Soccer ball detection and tracking
-- **op3_demo** - Basic demonstration modes
-
-### 🛠️ Development Tools (8 packages)
-- **op3_action_editor** - Motion sequence creation and editing
-- **op3_offset_tuner_client/server** - Joint offset calibration tools
-- **op3_tuner_client** - General parameter tuning interface
-- **op3_camera_setting_tool** - Camera parameter configuration
-- **op3_web_setting_tool** - Web-based configuration interface
-- **op3_navigation** - Navigation and path planning
-
-### 👁️ Vision & Utilities (4 packages)
-- **face_detection** - OpenCV-based face recognition and tracking
-- **usb_cam** - Camera interface and configuration
-- **ros_madplay_player** - Audio playback using madplay
-- **ros_mpg321_player** - MP3 audio playback
-
-### ⚙️ Hardware Specifications
-- **20 DOF**: Arms (6), Legs (12), Head (2) + IMU sensor
-- **Servos**: XM430-W350 actuators with Protocol 2.0  
-- **Controller**: OpenCR sub-controller for sensors
-- **Communication**: `/dev/ttyUSB0` at 2,000,000 bps
-
-## 🎯 Use Cases
-
-### 1. Hardware Robot Operation
 ```bash
-# For actual OP3 robot
-ros2 launch op3_bringup op3_bringup.launch.py
-ros2 launch op3_gui_demo op3_demo.launch.py
-```
-
-### 2. Simulation Development (WSL2-friendly)
-```bash
-# Webots simulation (recommended)
-ros2 launch op3_webots_ros2 robot_launch.py
-ros2 launch op3_manager op3_simulation.launch.py
-ros2 launch op3_gui_demo op3_demo.launch.py
-
-# RViz-only visualization
-ros2 launch op3_manager op3_simulation.launch.py
-ros2 launch op3_bringup op3_bringup_visualization.launch.py
-ros2 launch op3_gui_demo op3_demo.launch.py
-```
-
-### 3. Motion Development
-```bash
-# Edit motion sequences
-ros2 run op3_action_editor op3_action_editor
-
-# Tune parameters
-ros2 run op3_tuner_client op3_tuner_client
-```
-
-## 📚 Documentation
-
-All documentation is organized chronologically in `docs/`:
-
-| File | Description |
-|------|-------------|
-| [001_increase_swap.md](docs/001_increase_swap.md) | WSL2 swap space setup |
-| [002_cyclonedds_fix.md](docs/002_cyclonedds_fix.md) | ROS2 middleware fixes |
-| [003_hardware_connection_guide.md](docs/003_hardware_connection_guide.md) | Hardware setup guide |
-| [004_op3_troubleshooting.md](docs/004_op3_troubleshooting.md) | General troubleshooting |
-| [005_op3_simulation_guide.md](docs/005_op3_simulation_guide.md) | Basic simulation setup |
-| [006_quick_simulation_setup.md](docs/006_quick_simulation_setup.md) | Fast setup reference |
-| [007_wslg_setup_guide.md](docs/007_wslg_setup_guide.md) | Windows 11 WSLg setup |
-| [008_op3_simulation_research_findings.md](docs/008_op3_simulation_research_findings.md) | ROS2 Jazzy compatibility research |
-| [009_webots_simulation_setup_guide.md](docs/009_webots_simulation_setup_guide.md) | Complete Webots setup |
-| [010_working_simulation_commands.md](docs/010_working_simulation_commands.md) | ✅ **TESTED COMMANDS** |
-| [011_wsl2_x11_forwarding_setup.md](docs/011_wsl2_x11_forwarding_setup.md) | X11 GUI setup for WSL2 |
-| [012_pip_installation_guide.md](docs/012_pip_installation_guide.md) | Python pip installation guide |
-| [013_virtual_environment_setup.md](docs/013_virtual_environment_setup.md) | Python venv setup and PEP 668 solutions |
-
-> 💡 **Start with [010_working_simulation_commands.md](docs/010_working_simulation_commands.md)** for tested, working commands!
-> 🐍 **For Python development**: See [013_virtual_environment_setup.md](docs/013_virtual_environment_setup.md)
-
-## 🚀 Simulation Options
-
-### Option 1: Webots (Full Physics) ⭐ **Recommended**
-- Complete physics simulation
-- Official ROBOTIS support
-- Works great in WSL2 with X11
-
-### Option 2: RViz-Only (Lightweight)
-- Fast startup, low resource usage
-- Perfect for algorithm development
-- No physics engine required
-
-### Option 3: Hardware (Real Robot)
-- Full robot functionality
-- Requires actual OP3 hardware
-
-## 🛠️ Development Environment
-
-### WSL2 Users
-This workspace is **WSL2-friendly**! See our guides:
-- [X11 Forwarding Setup](docs/011_wsl2_x11_forwarding_setup.md)
-- [Webots on WSL2](docs/009_webots_simulation_setup_guide.md)
-
-### Memory Requirements
-- **Minimum**: 8GB RAM
-- **Recommended**: 16GB RAM
-- **Large builds**: Use [swap space setup](docs/001_increase_swap.md)
-
-## 🎮 Available Demo Modes
-
-### GUI Demo Functions
-- **Init Pose** - Move robot to initial standing position
-- **Walking** - Start/stop walking patterns
-- **Head Control** - Pan and tilt head movements
-- **Actions** - Pre-defined gesture sequences (hello, thank you, etc.)
-
-### Specialized Demos
-- **Soccer Demo** - Ball detection and kicking
-- **Vision Demo** - Face tracking and following
-- **Action Demo** - Motion sequence demonstration
-
-## 🔧 Build & Development Tools
-
-### ROBOTIS CLI Tool Features 🛠️
-
-**Interactive Workspace Management:**
-```bash
-# Launch the CLI tool (after venv activation)
-python3 robotis_cli.py
-```
-
-**🔨 Colcon Build Options:**
-- Basic build
-- Symlink install (for development)
-- Parallel workers (1, 2, custom)  
-- Clean build (removes build artifacts first)
-- Real-time progress with timing
-
-**🧹 Clean Workspace:**
-- Clean all directories (build/install/log)
-- Selective directory cleanup
-- Directory size analysis
-- Detailed file information
-
-**🗂️ Git Repository Cleanup:**
-- Scan for nested .git repositories
-- Safe removal with confirmations
-- Convert to monorepo structure
-- Show detailed git information
-
-### Traditional Build Commands
-```bash
-# Standard build
-colcon build
-
-# Fast build (if you have enough RAM)
-colcon build --parallel-workers 4
-
-# Memory-limited build
+# Sistem dengan RAM terbatas
 colcon build --parallel-workers 2
 
-# Single package
-colcon build --packages-select op3_gui_demo
+# Sistem dengan RAM cukup
+colcon build --parallel-workers 4
 ```
 
-### Manual Clean Build (if issues)
+### Clean Build
+
 ```bash
 rm -rf build/ install/ log/
 colcon build
 ```
 
-## ❗ Troubleshooting
-
-### GUI Demo Not Responding?
-**Problem**: GUI demo buttons don't work
-**Solution**: Make sure `op3_manager` is running first!
+### CLI Tool
 
 ```bash
-# ✅ Correct order:
-# 1. Start manager first
+python3 -m venv venv
+source venv/bin/activate
+pip install inquirer
+python3 robotis_cli.py
+```
+
+---
+
+## IMU Yaw Mode
+
+### Apa itu Yaw?
+
+Yaw adalah orientasi rotasi robot pada sumbu Z (vertikal). Pada OP3, yaw dibaca dari sensor IMU yang terintegrasi di board OpenCR (sensor ID 200).
+
+### Cara Kerja Yaw (Modifikasi Ini)
+
+Workspace ini menggunakan **raw yaw langsung dari OpenCR firmware**, bukan integrasi gyro.
+
+**Mengapa raw lebih baik?**
+
+| Aspek | Integrasi Gyro (original) | Raw OpenCR (modifikasi ini) |
+|-------|--------------------------|----------------------------|
+| Sumber | Hanya gyro Z | Gyro + Accelerometer + Magnetometer |
+| Referensi absolut | Tidak ada | Ada (magnetometer) |
+| Drift | Ya, terakumulasi seiring waktu | Minimal (sensor fusion) |
+| Stabilitas jangka panjang | Buruk | Baik |
+| Noise saat diam | Stabil (freeze logic) | Bisa lebih noisy |
+
+OpenCR firmware menjalankan sensor fusion (kemungkinan Madgwick/Mahony filter) yang menggabungkan:
+- **Gyro** - untuk tracking rotasi cepat
+- **Accelerometer** - untuk koreksi pitch/roll
+- **Magnetometer** - untuk referensi heading absolut terhadap medan magnet bumi
+
+### Data Flow
+
+```
+OpenCR Board (sensor ID 200)
+    │
+    ├── Gyro X, Y, Z ──────► lowPassFilter(α=0.4) ──► /robotis/open_cr/imu (angular_velocity)
+    ├── Accel X, Y, Z ─────► lowPassFilter(α=0.4) ──► /robotis/open_cr/imu (linear_acceleration)
+    ├── Roll, Pitch (raw) ────────────────────────────► /robotis/open_cr/imu (orientation)
+    └── Yaw (raw) ────────────────────────────────────► result_["yaw"]
+                                                          │
+                                                          ▼
+                                        /robotis/open_cr/yaw (Float64, derajat, 0-360)
+                                        /robotis/open_cr/imu (sensor_msgs/Imu, kuaternion)
+```
+
+### ROS Topics
+
+| Topic | Tipe | Deskripsi |
+|-------|------|-----------|
+| `/robotis/open_cr/yaw` | `std_msgs/Float64` | Yaw dalam derajat (0-360) |
+| `/robotis/open_cr/imu` | `sensor_msgs/Imu` | Data IMU lengkap (orientation, angular_velocity, linear_acceleration) |
+
+### Cara Monitor Yaw
+
+```bash
+# Monitor yaw secara real-time
+ros2 topic echo /robotis/open_cr/yaw
+
+# Cek sekali
+ros2 topic echo /robotis/open_cr/yaw --once
+
+# Cek frequency
+ros2 topic hz /robotis/open_cr/yaw
+```
+
+### Cara Monitor IMU Lengkap
+
+```bash
+# Monitor seluruh data IMU
+ros2 topic echo /robotis/open_cr/imu
+
+# Hanya orientasi (kuaternion)
+ros2 topic echo /robotis/open_cr/imu --field orientation
+```
+
+### Konversi Data
+
+**Raw value dari OpenCR**: satuan 10ths of degrees (raw 100 = 10.0 derajat)
+
+**Publish ke `/robotis/open_cr/yaw`**:
+```
+yaw_deg = yaw_raw / 10.0
+yaw_deg = fmod(yaw_deg, 360.0)  # wrap ke [0, 360)
+```
+
+**Publish ke `/robotis/open_cr/imu`** (orientasi kuaternion):
+```
+yaw_rad = yaw_raw / 10.0 * DEGREE2RADIAN
+quaternion = convertRPYToQuaternion(roll_rad, pitch_rad, yaw_rad)
+```
+
+### Source Code
+
+Modifikasi ada di `src/ROBOTIS-OP3/open_cr_module/`:
+
+- **Header**: `include/open_cr_module/open_cr_module.h`
+- **Implementasi**: `src/open_cr_module.cpp`
+- **Yaw processing**: `open_cr_module.cpp:139` — satu baris:
+  ```cpp
+  result_["yaw"] = yaw_raw;
+  ```
+- **Publish yaw**: `open_cr_module.cpp:228-245`
+- **Publish IMU**: `open_cr_module.cpp:261-289`
+
+---
+
+## Voltage Monitoring
+
+### Deskripsi
+
+Board OpenCR membaca voltage baterai secara periodik. Module ini menerapkan **Exponential Moving Average (EMA) filter** dengan alpha=0.4 untuk smoothing, lalu mem-publish ke ROS topic.
+
+### Data Flow
+
+```
+OpenCR Board
+    │
+    └── present_voltage (raw, 0-250)
+          │
+          ▼
+    result_["present_voltage"] = raw × 0.1  (konversi ke Volt)
+          │
+          ▼
+    handleVoltage() — EMA filter (α=0.4)
+          │
+          ├── previous_volt_ = previous_volt_ × 0.6 + present_volt × 0.4
+          │
+          └── Publish ke /robotis/open_cr/voltage (Float32, unit: Volt)
+```
+
+### ROS Topics
+
+| Topic | Tipe | Deskripsi |
+|-------|------|-----------|
+| `/robotis/open_cr/voltage` | `std_msgs/Float32` | Voltage baterai (Volt), sudah di-filter EMA |
+
+### Warning System
+
+- Jika voltage < 11V: publish status `STATUS_WARN` ke `/robotis/status`
+- Jika voltage >= 11V: publish status `STATUS_INFO` ke `/robotis/status`
+
+### Cara Monitor Voltage
+
+```bash
+# Monitor voltage real-time
+ros2 topic echo /robotis/open_cr/voltage
+
+# Cek sekali
+ros2 topic echo /robotis/open_cr/voltage --once
+
+# Monitor status (termasuk warning)
+ros2 topic echo /robotis/status
+```
+
+### Source Code
+
+- **Handle voltage**: `open_cr_module.cpp:343-368`
+- **Publish**: `open_cr_module.cpp:233-235`
+
+---
+
+## Running the Robot
+
+### Hardware (Real Robot)
+
+```bash
+# Matikan demo service default (jika aktif)
+sudo systemctl stop op3_demo.service
+
+# Jalankan robot manager
+ros2 launch op3_manager op3_manager.launch.py
+```
+
+### Simulation (tanpa hardware)
+
+```bash
+# Terminal 1: Simulation manager
 ros2 launch op3_manager op3_simulation.launch.py
 
-# 2. Then start GUI demo
+# Terminal 2: Visualization
+ros2 launch op3_bringup op3_bringup_visualization.launch.py
+
+# Terminal 3: GUI demo
 ros2 launch op3_gui_demo op3_demo.launch.py
 ```
 
-### No Robot Visualization?
-**Problem**: Robot model not showing in RViz
-**Solution**: Start visualization launch file
+### Launch Files
+
+| Launch File | Deskripsi |
+|-------------|-----------|
+| `op3_manager op3_manager.launch.py` | Robot manager untuk hardware |
+| `op3_manager op3_simulation.launch.py` | Robot manager untuk simulasi |
+| `op3_bringup op3_bringup.launch.py` | Bringup lengkap untuk hardware |
+| `op3_bringup op3_bringup_visualization.launch.py` | RViz visualization |
+| `op3_gui_demo op3_demo.launch.py` | GUI demo interface |
+
+### CLI Parameters
+
+```bash
+# Hardware mode
+ros2 launch op3_manager op3_manager.launch.py device_name:=/dev/ttyUSB0 baud_rate:=2000000
+
+# Simulation mode
+ros2 launch op3_manager op3_simulation.launch.py simulation:=true simulation_robot_name:=robotis_op3
+```
+
+---
+
+## Workspace Packages
+
+### Core Framework
+
+| Package | Deskripsi |
+|---------|-----------|
+| `robotis_controller` | Main robot controller framework |
+| `robotis_device` | Hardware device interfaces |
+| `robotis_framework_common` | Shared utilities |
+| `robotis_math` | Kinematics & math functions |
+| `DynamixelSDK` | Servo communication SDK |
+
+### Robot Control
+
+| Package | Deskripsi |
+|---------|-----------|
+| `op3_manager` | Central robot manager |
+| `op3_walking_module` | Walking pattern generation |
+| `op3_online_walking_module` | Real-time walking adjustments |
+| `op3_balance_control` | Balance control menggunakan IMU |
+| `op3_head_control_module` | Head pan/tilt control |
+| `op3_action_module` | Pre-defined motion sequences |
+| `op3_direct_control_module` | Direct joint control |
+| `op3_tuning_module` | Parameter tuning |
+| `op3_kinematics_dynamics` | Forward/inverse kinematics |
+| `op3_base_module` | Base functionality |
+| `open_cr_module` | OpenCR sub-controller (IMU, button, voltage) |
+
+### Messages
+
+| Package | Deskripsi |
+|---------|-----------|
+| `op3_walking_module_msgs` | Walking control messages |
+| `op3_action_module_msgs` | Action sequence messages |
+| `op3_ball_detector_msgs` | Ball detection messages |
+| `op3_online_walking_module_msgs` | Online walking messages |
+| `op3_offset_tuner_msgs` | Offset tuning messages |
+| `op3_tuning_module_msgs` | Parameter tuning messages |
+| `op3_camera_setting_tool_msgs` | Camera config messages |
+
+### Demo & Tools
+
+| Package | Deskripsi |
+|---------|-----------|
+| `op3_bringup` | Launch files & startup configs |
+| `op3_gui_demo` | Main GUI interface |
+| `op3_ball_detector` | Soccer ball detection |
+| `op3_demo` | Basic demo modes |
+| `op3_action_editor` | Motion sequence editor |
+| `op3_offset_tuner_client/server` | Joint offset calibration |
+| `op3_tuner_client` | Parameter tuning interface |
+| `op3_camera_setting_tool` | Camera configuration |
+| `op3_navigation` | Navigation & path planning |
+
+### Vision & Utilities
+
+| Package | Deskripsi |
+|---------|-----------|
+| `face_detection` | OpenCV face recognition |
+| `usb_cam` | Camera interface |
+| `ros_madplay_player` | Audio playback (madplay) |
+| `ros_mpg321_player` | Audio playback (mpg321) |
+
+---
+
+## Hardware Specifications
+
+### Robot OP3
+
+| Spesifikasi | Nilai |
+|-------------|-------|
+| Tinggi | 510mm |
+| Berat | 3.5kg (tanpa skin cover) |
+| Degrees of Freedom | 20 |
+| Actuator | DYNAMIXEL XM430-W350-R |
+
+### Main Controller
+
+| Komponen | Spesifikasi |
+|----------|-------------|
+| Processor | Intel NUC i3 (dual-core) |
+| RAM | 8GB DDR4 |
+| Storage | 250GB M.2 SSD |
+| Display | HDMI + DisplayPort |
+
+### Sub-Controller & Sensors
+
+| Komponen | Detail |
+|----------|--------|
+| Sub-controller | OpenCR board |
+| IMU | 3-axis Gyroscope, Accelerometer, Magnetometer |
+| Camera | Logitech C920 HD Pro Webcam |
+| Battery | Lipo 3-cell 11.1v 3300mA |
+
+### Joint Configuration
+
+```
+ID  | Joint Name    | Lokasi
+----|---------------|--------
+1   | r_sho_pitch   | Arm kanan
+2   | l_sho_pitch   | Arm kiri
+3   | r_sho_roll    | Arm kanan
+4   | l_sho_roll    | Arm kiri
+5   | r_el          | Arm kanan
+6   | l_el          | Arm kiri
+7   | r_hip_yaw     | Kaki kanan
+8   | l_hip_yaw     | Kaki kiri
+9   | r_hip_roll    | Kaki kanan
+10  | l_hip_roll    | Kaki kiri
+11  | r_hip_pitch   | Kaki kanan
+12  | l_hip_pitch   | Kaki kiri
+13  | r_knee        | Kaki kanan
+14  | l_knee        | Kaki kiri
+15  | r_ank_pitch   | Kaki kanan
+16  | l_ank_pitch   | Kaki kiri
+17  | r_ank_roll    | Kaki kanan
+18  | l_ank_roll    | Kaki kiri
+19  | head_pan      | Kepala
+20  | head_tilt     | Kepala
+200 | open-cr       | Sub-controller (IMU/button/voltage)
+```
+
+### Communication
+
+| Parameter | Nilai |
+|-----------|-------|
+| Device | `/dev/ttyUSB0` |
+| Baudrate | 2,000,000 bps |
+| Protocol | Dynamixel Protocol 2.0 |
+
+---
+
+## Troubleshooting
+
+### GUI Demo Tidak Merespons
+
+**Masalah**: Tombol GUI demo tidak berfungsi
+**Solusi**: Pastikan `op3_manager` sudah running
+
+```bash
+# Urutan yang benar:
+# 1. Start manager dulu
+ros2 launch op3_manager op3_simulation.launch.py
+
+# 2. Baru start GUI demo
+ros2 launch op3_gui_demo op3_demo.launch.py
+```
+
+### Robot Tidak Muncul di RViz
+
+**Masalah**: Model robot tidak terlihat
+**Solusi**: Jalankan visualization launch file
 
 ```bash
 ros2 launch op3_bringup op3_bringup_visualization.launch.py
 ```
 
-### WSL2 GUI Issues?
-**Problem**: GUI applications won't start
-**Solution**: Check X11 forwarding
+### GUI Application Tidak Bisa Dibuka (WSL2)
+
+**Masalah**: Aplikasi GUI tidak start
+**Solusi**: Cek X11 forwarding
 
 ```bash
 # Test GUI
 xclock
 
-# Fix display if needed
+# Fix display
 export DISPLAY=:0.0
 ```
 
-## 📞 Support
+### Build Error
 
-### Quick Reference
-- **Hardware specs**: Intel NUC i3, 20 DOF, 3.5kg, 510mm height
-- **ROS Version**: ROS 2 Jazzy
-- **Build System**: colcon with ament_cmake
-- **Key packages**: 30+ packages for complete OP3 functionality
+```bash
+# Clean build
+rm -rf build/ install/ log/
+colcon build
 
-### Documentation Priority
-1. 📋 **[Working Commands](docs/010_working_simulation_commands.md)** - Start here!
-2. 🔍 **[Research Findings](docs/008_op3_simulation_research_findings.md)** - Understanding simulation options
-3. 🖥️ **[WSL2 Setup](docs/011_wsl2_x11_forwarding_setup.md)** - GUI setup for Windows users
-4. 🤖 **[Webots Guide](docs/009_webots_simulation_setup_guide.md)** - Full simulation setup
+# Build dengan memory terbatas
+colcon build --parallel-workers 2
+```
+
+### Sensor Tidak Terbaca
+
+```bash
+# Cek device
+ls /dev/ttyUSB*
+
+# Cek permission
+sudo chmod 666 /dev/ttyUSB0
+
+# Cek topic
+ros2 topic list | grep open_cr
+```
 
 ---
 
-**🎯 Ready to start?** Try the Quick Test commands above, then explore the numbered documentation guides!
+## Documentation
 
-*Built with ❤️ for ROBOTIS OP3 development*
+Dokumentasi lengkap ada di folder `docs/`:
+
+| File | Deskripsi |
+|------|-----------|
+| `001_increase_swap.md` | Setup swap space untuk WSL2 |
+| `002_cyclonedds_fix.md` | Fix ROS2 middleware |
+| `003_hardware_connection_guide.md` | Hardware setup guide |
+| `004_op3_troubleshooting.md` | Troubleshooting reference |
+| `005_op3_simulation_guide.md` | Simulation setup |
+| `006_quick_simulation_setup.md` | Quick simulation reference |
+| `007_wslg_setup_guide.md` | Windows 11 WSLg setup |
+| `008_op3_simulation_research_findings.md` | ROS2 Jazzy compatibility |
+| `009_webots_simulation_setup_guide.md` | Webots simulation setup |
+| `010_working_simulation_commands.md` | Tested commands |
+| `011_wsl2_x11_forwarding_setup.md` | X11 GUI setup |
+| `012_pip_installation_guide.md` | Python pip setup |
+| `013_virtual_environment_setup.md` | Python venv setup |
+
+---
+
+## License
+
+Apache License 2.0 - lihat `LICENSE` file untuk detail.

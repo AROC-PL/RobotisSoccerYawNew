@@ -22,6 +22,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <std_msgs/msg/float64.hpp>
+#include <std_msgs/msg/float32.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 
 #include "robotis_controller_msgs/msg/status_msg.hpp"
@@ -73,13 +74,6 @@ private:
   std::map<std::string, double> previous_result_;
   double previous_volt_;
   double present_volt_;
-  int stationary_count_;
-  double yaw_frozen_value_;
-  bool yaw_frozen_;
-  double gyro_bias_z_;
-  int bias_sample_count_;
-  double yaw_base_;
-  double yaw_integral_;
 
   sensor_msgs::msg::Imu imu_msg_;
 
@@ -89,6 +83,7 @@ private:
   rclcpp::Publisher<robotis_controller_msgs::msg::StatusMsg>::SharedPtr status_msg_pub_;
   rclcpp::Publisher<robotis_controller_msgs::msg::SyncWriteItem>::SharedPtr dxl_power_msg_pub_;
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr yaw_pub_;
+  rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr volt_pub_;
 };
 
 }

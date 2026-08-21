@@ -60,14 +60,6 @@ OpenCRModule::OpenCRModule()
   previous_result_["acc_y"] = 0.0;
   previous_result_["acc_z"] = 0.0;
 
-  stationary_count_ = 0;
-  yaw_frozen_value_ = 0.0;
-  yaw_frozen_ = false;
-  gyro_bias_z_ = 0.0;
-  bias_sample_count_ = 0;
-  yaw_base_ = 0.0;
-  yaw_integral_ = 0.0;
-
   last_msg_time_ = rclcpp::Clock().now();
 }
 
@@ -94,6 +86,7 @@ void OpenCRModule::queueThread()
   button_pub_ = this->create_publisher<std_msgs::msg::String>("/robotis/open_cr/button", 1);
   dxl_power_msg_pub_ = this->create_publisher<robotis_controller_msgs::msg::SyncWriteItem>("/robotis/sync_write_item", 1);
   yaw_pub_ = this->create_publisher<std_msgs::msg::Float64>("/robotis/open_cr/yaw", 1);
+  volt_pub_ = this->create_publisher<std_msgs::msg::Float32>("/robotis/open_cr/voltage", 1);
 
   rclcpp::WallRate rate(1000.0 / control_cycle_msec_);
   while (rclcpp::ok())
@@ -130,57 +123,8 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   result_["gyro_y"] = lowPassFilter(0.4, -getGyroValue(gyro_y), previous_result_["gyro_y"]);
   result_["gyro_z"] = lowPassFilter(0.4, getGyroValue(gyro_z), previous_result_["gyro_z"]);
 
-  // yaw: freeze saat diam + kalibrasi bias gyro + integrasi ulang
-  {
-    const int FREEZE_MS = 24;
-    const int freeze_cycles = std::max(1, FREEZE_MS / control_cycle_msec_);
-    const double dt = control_cycle_msec_ / 1000.0;
-    static bool first_run = true;
-
-    if (first_run)
-    {
-      yaw_base_ = yaw_raw;
-      yaw_integral_ = 0.0;
-      first_run = false;
-    }
-
-    bool stationary = (fabs(result_["gyro_z"]) < 0.03);
-
-    if (stationary)
-      stationary_count_++;
-    else
-    {
-      if (stationary_count_ > freeze_cycles)
-      {
-        yaw_base_ = result_["yaw"];
-        yaw_integral_ = 0.0;
-      }
-      stationary_count_ = 0;
-    }
-
-    if (stationary_count_ > freeze_cycles)
-    {
-      if (!yaw_frozen_)
-      {
-        yaw_frozen_ = true;
-        bias_sample_count_ = 0;
-        gyro_bias_z_ = 0.0;
-        yaw_frozen_value_ = result_["yaw"];
-      }
-      bias_sample_count_++;
-      gyro_bias_z_ += (result_["gyro_z"] - gyro_bias_z_) / bias_sample_count_;
-
-      result_["yaw"] = yaw_frozen_value_;
-    }
-    else
-    {
-      yaw_frozen_ = false;
-      if (!stationary)
-        yaw_integral_ += (result_["gyro_z"] - gyro_bias_z_) * (1.0 / DEGREE2RADIAN) * 10.0 * dt;
-
-      result_["yaw"] = yaw_base_ + yaw_integral_;
-    }
-  }
+  // yaw: langsung pakai raw dari OpenCR (sensor fusion gyro+accel+mag)
+  result_["yaw"] = yaw_raw;
 
   result_["roll"] = roll_raw;
   result_["pitch"] = pitch_raw;
@@ -217,6 +161,10 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
 
   result_["present_voltage"] = present_volt * 0.1;
   handleVoltage(result_["present_voltage"]);
+
+  auto volt_msg = std_msgs::msg::Float32();
+  volt_msg.data = static_cast<float>(previous_volt_);
+  volt_pub_->publish(volt_msg);
 
   publishIMU();
 
