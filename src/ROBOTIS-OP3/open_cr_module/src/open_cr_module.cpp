@@ -42,15 +42,18 @@ OpenCRModule::OpenCRModule()
   result_["button_mode"] = 0;
   result_["button_start"] = 0;
   result_["button_user"] = 0;
+  result_["button_reset"] = 0;
 
   result_["present_voltage"] = 0.0;
 
   buttons_["button_mode"] = false;
   buttons_["button_start"] = false;
   buttons_["button_user"] = false;
+  buttons_["button_reset"] = false;
   buttons_["published_mode"] = false;
   buttons_["published_start"] = false;
   buttons_["published_user"] = false;
+  buttons_["published_reset"] = false;
 
   previous_result_["gyro_x"] = 0.0;
   previous_result_["gyro_y"] = 0.0;
@@ -154,10 +157,12 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   result_["button_mode"] = button_flag & 0x01;
   result_["button_start"] = (button_flag & 0x02) >> 1;
   result_["button_user"] = (button_flag & 0x04) >> 2;
+  result_["button_reset"] = (button_flag & 0x08) >> 3;
 
   handleButton("mode");
   handleButton("start");
   handleButton("user");
+  handleButton("reset");
 
   result_["present_voltage"] = present_volt * 0.1;
   handleVoltage(result_["present_voltage"]);

@@ -51,6 +51,7 @@ const int RGB_LED_CTRL_TABLE = 26;
 const int TORQUE_ON_CTRL_TABLE = 64;
 
 bool g_is_simulation = false;
+bool g_servo_on = true;
 int g_baudrate;
 std::string g_offset_file;
 std::string g_robot_file;
@@ -59,6 +60,26 @@ std::string g_device_name;
 
 rclcpp::Publisher<std_msgs::msg::String>::SharedPtr g_init_pose_pub;
 rclcpp::Publisher<std_msgs::msg::String>::SharedPtr g_demo_command_pub;
+
+void disableAllTorque()
+{
+  RobotisController *controller = RobotisController::getInstance();
+  // Timer sudah di-stop, jadi aman pakai writeCtrlItem
+  for (auto& it : controller->robot_->dxls_)
+  {
+    controller->writeCtrlItem(it.first, "torque_enable", 0);
+  }
+}
+
+void enableAllTorque()
+{
+  RobotisController *controller = RobotisController::getInstance();
+  // Timer sudah di-stop, jadi aman pakai writeCtrlItem
+  for (auto& it : controller->robot_->dxls_)
+  {
+    controller->writeCtrlItem(it.first, "torque_enable", 1);
+  }
+}
 
 void buttonHandlerCallback(const std_msgs::msg::String::SharedPtr msg)
 {
@@ -106,6 +127,42 @@ void buttonHandlerCallback(const std_msgs::msg::String::SharedPtr msg)
 
     g_init_pose_pub->publish(init_msg);
     RCLCPP_INFO(controller->get_logger(), "Go to init pose");
+  }
+  else if (msg->data == "reset")
+  {
+    RobotisController *controller = RobotisController::getInstance();
+
+    if (g_servo_on == true)
+    {
+      // === TOGGLE OFF ===
+      // Stop timer dulu supaya aman tulis ke servo
+      controller->setCtrlModule("none");
+      controller->stopTimer();
+      disableAllTorque();
+      // Start timer lagi supaya OpenCR tetap bisa baca tombol
+      controller->startTimer();
+      g_servo_on = false;
+      RCLCPP_INFO(controller->get_logger(), "Servo OFF");
+    }
+    else
+    {
+      // === TOGGLE ON ===
+      // Stop timer dulu supaya aman tulis ke servo
+      controller->stopTimer();
+      enableAllTorque();
+      // Start timer lagi
+      controller->startTimer();
+
+      usleep(200 * 1000);
+
+      // Pose bringup
+      std_msgs::msg::String init_msg;
+      init_msg.data = "ini_pose";
+      g_init_pose_pub->publish(init_msg);
+
+      g_servo_on = true;
+      RCLCPP_INFO(controller->get_logger(), "Servo ON + Init Pose");
+    }
   }
 }
 
