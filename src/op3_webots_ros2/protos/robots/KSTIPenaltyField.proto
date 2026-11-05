@@ -1,0 +1,61 @@
+#VRML_SIM R2025a utf8
+# KSTI 2026 Humanoid Penalty Kick field.
+# Total area 8.0 m x 5.5 m, playing area 6.0 m x 4.5 m.
+# Texture generated from the KSTI 2026 participant guidebook.
+
+PROTO KSTIPenaltyField [
+  field SFVec3f translation 0 0 0
+  field SFRotation rotation 0 1 0 0
+  field SFColor color 1 1 1
+  field SFBool locked TRUE
+  field SFString contactMaterial "grass"
+]
+{
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    children [
+      Shape {
+        appearance Appearance {
+          material Material {
+            diffuseColor IS color
+          }
+          texture ImageTexture {
+            url [
+              "textures/ksti_penalty_field_2026.png"
+            ]
+          }
+        }
+        geometry IndexedFaceSet {
+          coord DEF KSTI_FIELD_COORDS Coordinate {
+            point [
+              -2.75 -4.0 0.0
+               2.75 -4.0 0.0
+               2.75  4.0 0.0
+              -2.75  4.0 0.0
+            ]
+          }
+          texCoord TextureCoordinate {
+            point [
+              0 0
+              1 0
+              1 1
+              0 1
+            ]
+          }
+          coordIndex [
+            0, 1, 2, 3, -1
+          ]
+          texCoordIndex [
+            0, 1, 2, 3, -1
+          ]
+        }
+      }
+    ]
+    contactMaterial IS contactMaterial
+    boundingObject Plane {
+      size 5.5 8.0
+    }
+    locked IS locked
+  }
+}

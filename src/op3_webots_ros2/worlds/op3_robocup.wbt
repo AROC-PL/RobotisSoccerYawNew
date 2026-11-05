@@ -1,0 +1,103 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "../protos/robots/RobotisOp3.proto"
+EXTERNPROTO "../protos/robots/KidSoccerField.proto"
+EXTERNPROTO "../protos/robots/KidGoal.proto"
+EXTERNPROTO "../protos/robots/Walls.proto"
+
+WorldInfo {
+  info [
+    "ROBOTIS OP3 RoboCup KidSize Simulation"
+  ]
+  title "OP3 RoboCup KidSize"
+  basicTimeStep 16
+}
+
+Viewpoint {
+  orientation 0.029988305275456616 0.02190151189563749 -0.9993102748012708 1.8806571734508641
+  position -0.10383981060395964 1.078601020859127 0.33806439053012954
+}
+
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+
+DirectionalLight {
+  ambientIntensity 0.55
+  intensity 1.1
+  direction 0.3 -0.5 -0.8
+}
+
+DEF FIELD KidSoccerField {
+}
+
+DEF FLOOR_PHYSICS Solid {
+  translation 0 0 -0.027
+  boundingObject Box {
+    size 10.4 7.4 0.05
+  }
+  name "floor_physics"
+  physics NULL
+}
+
+DEF YELLOW_GOAL KidGoal {
+  translation 4.5 0 0
+  rotation 0 0 1 1.5707996938995747
+  postColor 1 0.85 0
+  supportColor 1 0.85 0
+  name "Yellow"
+}
+
+DEF BLUE_GOAL KidGoal {
+  translation -4.5 0 0
+  rotation 0 0 1 -1.5707996938995747
+  postColor 0.1 0.3 1
+  supportColor 0.1 0.3 1
+  name "Blue"
+}
+
+Walls {
+}
+
+DEF BALL Solid {
+  translation 0 0 0.07
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0.45 0.05
+        roughness 0.35
+        metalness 0
+      }
+      geometry Sphere {
+        radius 0.07
+      }
+    }
+  ]
+  boundingObject Sphere {
+    radius 0.07
+  }
+  physics Physics {
+    mass 0.4
+  }
+  name "ball"
+}
+
+DEF OP3 RobotisOp3 {
+  translation -0.5478073202027488 -0.30175708497569004 0.28266467546024465
+  rotation 0 0 1 1.57079632679
+  name "OP3"
+  controller "<extern>"
+  cameraWidth 320
+  cameraHeight 240
+  synchronization TRUE
+}
+
+# Supervisor: bola keluar lapangan -> titik tengah, dan pose kickoff robot
+# di depan garis kotak penalty sendiri menghadap gawang musuh.
+Robot {
+  name "FieldReferee"
+  supervisor TRUE
+  controller "field_referee"
+}

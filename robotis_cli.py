@@ -42,7 +42,7 @@ class RobotisWorkspaceCLI:
             return False
         return True
         
-    def run_command(self, command, description):
+    def run_command(self, command, description, env=None):
         print(f"🔨 {description}")
         print(f"📝 Running: {' '.join(command)}")
         print("-" * 50)
@@ -59,7 +59,8 @@ class RobotisWorkspaceCLI:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 universal_newlines=True,
-                bufsize=1
+                bufsize=1,
+                env=env
             )
             
             # Print output in real-time
@@ -483,21 +484,27 @@ class RobotisWorkspaceCLI:
                 selected = clean_answers['clean_build_option']
             
             # Build command construction
+            # make_jobs limits compiler jobs per package (colcon-cmake defaults
+            # to -j<cpu_count>, which can exhaust RAM on many-core machines)
             if selected.startswith("Basic build"):
                 command = ["colcon", "build"]
                 description = "Basic colcon build"
+                make_jobs = 2
                 
             elif selected.startswith("Symlink install"):
                 command = ["colcon", "build", "--symlink-install"]
                 description = "Colcon build with symlink install"
+                make_jobs = 2
                 
             elif selected.startswith("Single worker"):
                 command = ["colcon", "build", "--symlink-install", "--parallel-workers", "1"]
                 description = "Colcon build with 1 worker"
+                make_jobs = 1
                 
             elif selected.startswith("Dual worker"):
                 command = ["colcon", "build", "--symlink-install", "--parallel-workers", "2"] 
                 description = "Colcon build with 2 workers"
+                make_jobs = 2
                 
             elif selected.startswith("Custom worker"):
                 worker_count = self.get_custom_worker_count()
@@ -505,6 +512,7 @@ class RobotisWorkspaceCLI:
                     return
                 command = ["colcon", "build", "--symlink-install", "--parallel-workers", str(worker_count)]
                 description = f"Colcon build with {worker_count} workers"
+                make_jobs = worker_count
                 
             elif selected.startswith("Back"):
                 return
@@ -512,7 +520,9 @@ class RobotisWorkspaceCLI:
                 return
                 
             # Execute build command
-            success = self.run_command(command, description)
+            env = os.environ.copy()
+            env["MAKEFLAGS"] = f"-j{make_jobs} -l{make_jobs}"
+            success = self.run_command(command, description, env=env)
             
             print()
             input("Press Enter to continue...")

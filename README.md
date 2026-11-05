@@ -48,12 +48,31 @@ colcon build --packages-select op3_walking_module
 
 ### Build dengan Parallel Workers
 
-```bash
-# Sistem dengan RAM terbatas
-colcon build --parallel-workers 2
+Ada **dua level paralelisme** saat `colcon build`, keduanya default = jumlah CPU core:
 
-# Sistem dengan RAM cukup
-colcon build --parallel-workers 4
+1. **Paket paralel** (`--parallel-workers`): berapa paket dibangun bersamaan.
+2. **Compiler paralel per paket** (`make -j`): colcon-cmake menjalankan `make -j<jumlah-core>` di dalam tiap paket — ini yang paling boros RAM kalau tidak dibatasi.
+
+`colcon_defaults.yaml` di root workspace sudah diset `parallel-workers: 2` (otomatis dibaca colcon, berlaku untuk semua perintah `colcon build`).
+
+**`MAKEFLAGS="-j2 -l4"` sudah di-set otomatis di `~/.bashrc`** — semua `colcon build` dari terminal langsung aman tanpa prefix. Override hanya bila perlu:
+
+```bash
+# Sistem dengan RAM terbatas (7-8 GB): batasi KEDUA level (default di mesin ini)
+MAKEFLAGS="-j2 -l4" colcon build
+
+# Sistem dengan RAM cukup (16 GB+)
+MAKEFLAGS="-j4 -l8" colcon build --parallel-workers 4
+```
+
+> `MAKEFLAGS="-jN"` membuat colcon memakai `-jN` alih-alih `-j<jumlah-core>` bawaan, sehingga total `g++` proses tetap terkendali. CLI tool (`robotis_cli.py`) juga sudah menerapkan ini otomatis.
+
+> **Peringatan (riwayat crash)**: build manual tanpa `MAKEFLAGS` di mesin 8 GB pernah menyebabkan freeze total dan reboot 2× saat meng-compile paket Qt (`op3_gui_demo`, `op3_offset_tuner_client`) dengan `make -j16` × 2 paket paralel. Pastikan `echo $MAKEFLAGS` mengembalikan `-j2 -l4` sebelum build besar.
+
+Cek pemakaian RAM saat build:
+
+```bash
+free -h        # di terminal lain
 ```
 
 ### Clean Build
@@ -455,7 +474,7 @@ rm -rf build/ install/ log/
 colcon build
 
 # Build dengan memory terbatas
-colcon build --parallel-workers 2
+MAKEFLAGS="-j2 -l4" colcon build
 ```
 
 ### Sensor Tidak Terbaca

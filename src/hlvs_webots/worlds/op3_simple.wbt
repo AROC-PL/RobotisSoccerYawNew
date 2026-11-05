@@ -1,0 +1,74 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "../protos/robots/RobotisOp3.proto"
+
+WorldInfo {
+  info [
+    "ROBOTIS OP3 Simple Simulation"
+  ]
+  title "OP3 Simple"
+  basicTimeStep 16
+}
+
+Viewpoint {
+  orientation -0.2 -0.4 0.9 1.5
+  position -3 4 2
+}
+
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+
+DirectionalLight {
+  ambientIntensity 1
+  direction 0.1 -0.5 0.3
+}
+
+DEF FLOOR Solid {
+  translation 0 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.2 0.6 0.2
+        roughness 0.9
+        metalness 0
+      }
+      geometry Box {
+        size 10 0.1 10
+      }
+    }
+  ]
+  name "floor"
+  physics NULL
+}
+
+DEF BALL Solid {
+  translation 0 0.1 2
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 1 1
+        roughness 0.1
+        metalness 0
+      }
+      geometry Sphere {
+        radius 0.1
+      }
+    }
+  ]
+  name "ball"
+  physics Physics {
+    mass 0.4
+  }
+}
+
+RobotisOp3 {
+  translation 0 0.24 -1
+  rotation 0 1 0 0
+  name "OP3"
+  controller "<extern>"
+  cameraWidth 320
+  cameraHeight 240
+}

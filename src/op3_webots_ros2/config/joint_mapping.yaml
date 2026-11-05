@@ -1,0 +1,65 @@
+# Mapping ROBOTIS OP3 DXL joint names (op3_manager) <-> Webots RobotisOp3 motor names.
+# offset = value added to the DXL command before sending to Webots:
+#   webots_position = dxl_position + offset
+#   dxl_present     = webots_position - offset
+joint_mapping:
+  l_hip_yaw:
+    webots: PelvYL
+    offset: 0.0
+  l_hip_roll:
+    webots: PelvL
+    offset: 0.0
+  l_hip_pitch:
+    webots: LegUpperL
+    offset: 0.0
+  l_knee:
+    webots: LegLowerL
+    offset: 0.0
+  l_ank_pitch:
+    webots: AnkleL
+    offset: 0.0
+  l_ank_roll:
+    webots: FootL
+    offset: 0.0
+  r_hip_yaw:
+    webots: PelvYR
+    offset: 0.0
+  r_hip_roll:
+    webots: PelvR
+    offset: 0.0
+  r_hip_pitch:
+    webots: LegUpperR
+    offset: 0.0
+  r_knee:
+    webots: LegLowerR
+    offset: 0.0
+  r_ank_pitch:
+    webots: AnkleR
+    offset: 0.0
+  r_ank_roll:
+    webots: FootR
+    offset: 0.0
+  l_sho_pitch:
+    webots: ShoulderL
+    offset: 0.0
+  l_sho_roll:
+    webots: ArmUpperL
+    offset: 0.0
+  l_el:
+    webots: ArmLowerL
+    offset: 0.0
+  r_sho_pitch:
+    webots: ShoulderR
+    offset: 0.0
+  r_sho_roll:
+    webots: ArmUpperR
+    offset: 0.0
+  r_el:
+    webots: ArmLowerR
+    offset: 0.0
+  head_pan:
+    webots: Neck
+    offset: 0.0
+  head_tilt:
+    webots: Head
+    offset: 0.0

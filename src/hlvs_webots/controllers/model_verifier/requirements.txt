@@ -1,0 +1,6 @@
+numpy
+pandas
+tabulate
+transforms3d
+trimesh
+pyglet<2

@@ -1,0 +1,25 @@
+/**:
+  ros__parameters:
+    gaussian_blur_size: 5
+    gaussian_blur_sigma: 1.5
+    canny_edge_th: 80.0
+    hough_accum_resolution: 1.0
+    min_circle_dist: 20.0
+    hough_accum_th: 20.0
+    min_radius: 5
+    max_radius: 80
+    filter_h_min: 350
+    filter_h_max: 40
+    filter_s_min: 150
+    filter_s_max: 255
+    filter_v_min: 65
+    filter_v_max: 255
+    use_second_filter: false
+    filter2_h_min: 30
+    filter2_h_max: 355
+    filter2_s_min: 0
+    filter2_s_max: 40
+    filter2_v_min: 200
+    filter2_v_max: 255
+    ellipse_size: 1
+    filter_debug: false

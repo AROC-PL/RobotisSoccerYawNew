@@ -7,17 +7,27 @@
 #### Memory Errors During Build
 ```bash
 # Error: virtual memory exhausted: Cannot allocate memory
+# Gejala lain: PC freeze/reboot di tengah build (tanpa pesan error)
 ```
+**Penyebab umum:** `make -j<jumlah-core>` bawaan colcon × paket paralel = puluhan proses `g++` sekaligus. Build paket Qt (`op3_gui_demo`, `op3_offset_tuner_client`) paling rakus RAM.
+
 **Solution:**
 ```bash
-# Increase swap space (see increase_swap.md)
-sudo fallocate -l 8G /swapfile
+# 1. Pastikan MAKEFLAGS aktif (sudah ada di ~/.bashrc, cek dulu)
+echo $MAKEFLAGS        # harus: -j2 -l4
+export MAKEFLAGS="-j2 -l4"   # jika kosong
+
+# 2. Increase swap space (see increase_swap.md)
+sudo swapoff /swapfile
+sudo fallocate -l 6G /swapfile
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
 
-# Build with limited parallel jobs
-colcon build --parallel-workers 2
+# 3. Build dengan limited parallel jobs (kedua level: paket DAN compiler)
+colcon build                          # MAKEFLAGS dari ~/.bashrc berlaku
+# atau manual:
+MAKEFLAGS="-j2 -l4" colcon build
 ```
 
 #### Missing Dependencies
@@ -208,7 +218,7 @@ rm -rf ~/robotis_ws/build/ ~/robotis_ws/install/ ~/robotis_ws/log/
 
 # Rebuild everything
 cd ~/robotis_ws
-colcon build --parallel-workers 2
+MAKEFLAGS="-j2 -l4" colcon build
 ```
 
 #### Reset Configuration

@@ -1,0 +1,120 @@
+<?xml version="1.0" ?>
+<robot name="ROBOTIS OP3 Webots">
+    <webots>
+        <plugin type="webots_ros2_control::Ros2Control" />
+        <device reference="Camera" type="Camera">
+            <ros>
+                <topicName>/usb_cam_node</topicName>
+                <frameName>cam_link</frameName>
+                <alwaysOn>true</alwaysOn>
+                <imageSuffix>/image_raw</imageSuffix>
+                <cameraInfoSuffix>/camera_info</cameraInfoSuffix>
+            </ros>
+        </device>
+        <plugin type="webots_ros2_driver::Ros2IMU">
+            <enabled>true</enabled>
+            <alwaysOn>true</alwaysOn>
+            <updateRate>62</updateRate>
+            <topicName>/webots/imu</topicName>
+            <frameName>body_link</frameName>
+            <gyroName>Gyro</gyroName>
+            <accelerometerName>Accelerometer</accelerometerName>
+        </plugin>
+    </webots>
+
+    <ros2_control name="WebotsControl" type="system">
+        <hardware>
+            <plugin>webots_ros2_control::Ros2ControlSystem</plugin>
+        </hardware>
+
+        <!-- Left Leg -->
+        <joint name="PelvYL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="PelvL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="LegUpperL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="LegLowerL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="AnkleL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="FootL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+
+        <!-- Right Leg -->
+        <joint name="PelvYR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="PelvR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="LegUpperR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="LegLowerR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="AnkleR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="FootR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+
+        <!-- Left Arm -->
+        <joint name="ShoulderL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="ArmUpperL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="ArmLowerL">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+
+        <!-- Right Arm -->
+        <joint name="ShoulderR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="ArmUpperR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="ArmLowerR">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+
+        <!-- Head -->
+        <joint name="Neck">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+        <joint name="Head">
+            <state_interface name="position"/>
+            <command_interface name="position"/>
+        </joint>
+    </ros2_control>
+</robot>

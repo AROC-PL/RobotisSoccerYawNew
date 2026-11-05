@@ -1,0 +1,43 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 62
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    position_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+position_controller:
+  ros__parameters:
+    joints:
+      - PelvYL
+      - PelvL
+      - LegUpperL
+      - LegLowerL
+      - AnkleL
+      - FootL
+      - PelvYR
+      - PelvR
+      - LegUpperR
+      - LegLowerR
+      - AnkleR
+      - FootR
+      - ShoulderL
+      - ArmUpperL
+      - ArmLowerL
+      - ShoulderR
+      - ArmUpperR
+      - ArmLowerR
+      - Neck
+      - Head
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: true
+
+joint_state_broadcaster:
+  ros__parameters: {}

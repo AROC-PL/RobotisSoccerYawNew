@@ -1,0 +1,5 @@
+# Default colcon build arguments untuk workspace ini
+# (colcon_defaults.yaml dibaca otomatis dari root workspace)
+# Batasi paralelisme paket agar RAM aman di mesin 8 GB / 16 core.
+build:
+  parallel-workers: 2

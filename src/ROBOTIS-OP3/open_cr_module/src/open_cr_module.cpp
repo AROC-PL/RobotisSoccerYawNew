@@ -149,6 +149,11 @@ void OpenCRModule::process(std::map<std::string, robotis_framework::Dynamixel *>
   RCLCPP_INFO_EXPRESSION(this->get_logger(), DEBUG_PRINT, "Filtered : %f, %f, %f", result_["acc_x"], result_["acc_y"], result_["acc_z"]);
 
   rclcpp::Time update_time(sensors["open-cr"]->sensor_state_->update_time_stamp_.sec_, sensors["open-cr"]->sensor_state_->update_time_stamp_.nsec_);
+  // In simulation (or before first bulk-read) update_time_stamp_ stays at epoch (0,0).
+  // Skip hardware-specific publishes so a sim IMU bridge can own these topics instead.
+  if (update_time.nanoseconds() == 0)
+    return;
+
   rclcpp::Duration update_duration = rclcpp::Clock().now() - update_time;
   if ((update_duration.seconds() * 1000000000 + update_duration.nanoseconds()) > 100000000)
     publishDXLPowerMsg(1);
